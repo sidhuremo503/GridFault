@@ -1,0 +1,42 @@
+name: GridFault CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt
+      - run: pytest backend/tests
+
+  cpp-engine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev
+      - run: pip install pybind11
+      - run: cmake -S engine_cpp -B engine_cpp/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(python -m pybind11 --cmakedir)"
+      - run: cmake --build engine_cpp/build -j
+      - run: ctest --test-dir engine_cpp/build --output-on-failure
+      - run: ./engine_cpp/build/gridfault_bench
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npx tsc --noEmit
+      - run: npm run build

@@ -1,0 +1,10 @@
+[project]
+name = "gridfault-backend"
+version = "0.1.0"
+description = "Read-only distribution-grid outage detection and fault localisation decision-support platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
